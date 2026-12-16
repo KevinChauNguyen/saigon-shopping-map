@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Saigon Shopping Route</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--ink:#1c1c1a;--mut:#6b6a64;--card:#fff;--line:#d9d7cf}
+*{box-sizing:border-box}html,body{height:100%;margin:0;font:16px/1.4 system-ui,-apple-system,sans-serif;color:var(--ink)}
+#app{display:flex;flex-direction:column;height:100%}
+header{padding:8px 12px;background:#fff;border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0}header .s{font-size:12px;color:var(--mut)}
+#map{flex:1;min-height:0}
+.pin{width:30px;height:30px;border-radius:50%;border:3px solid #fff;color:#fff;font:700 13px system-ui;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+.pin.sel{border-color:#000;transform:scale(1.25)}
+#card{background:var(--card);border-top:1px solid var(--line);padding:12px 14px;max-height:42vh;overflow:auto}
+#card h2{display:flex;align-items:center;font-size:22px;margin:0 0 6px;line-height:1.15}
+#card .n{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;border-radius:16px;color:#fff;font-weight:700;margin-right:10px;padding:0 8px;font-size:15px}
+#card .addr{font-size:18px;font-weight:600;margin:2px 0}
+#card .meta{font-size:14px;color:var(--mut);margin:3px 0}
+#card .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid var(--line);margin:4px 0}
+#card .row{display:flex;gap:8px;margin-top:8px}
+#card .row>*{flex:1;text-align:center;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14px;text-decoration:none;color:var(--ink);cursor:pointer}
+#card .row a.go{background:#1c1c1a;color:#fff;font-weight:600;border-color:#1c1c1a}
+.leaflet-container{font-family:inherit}
+</style></head><body>
+<div id="app">
+<header><h1>Saigon shopping route</h1><div class="s">23 stops. Walk 1-10, then ride 11-23. Tap a pin. Blue = walking, orange = ride. Grey/amber pins are approximate.</div></header>
+<div id="map"></div>
+<div id="card"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+var W=[[106.704239,10.767643],[106.704077,10.76757],[106.70405,10.767626],[106.703296,10.767233],[106.702896,10.76677],[106.701658,10.765276],[106.701457,10.765249],[106.699773,10.767251],[106.699413,10.766947],[106.6976,10.768921],[106.697174,10.768542],[106.69654,10.76917],[106.696162,10.769806],[106.69465,10.769207],[106.694061,10.769987],[106.693417,10.771074],[106.692916,10.771386],[106.691539,10.77135],[106.69039,10.771048],[106.691539,10.77135],[106.69163,10.770952],[106.692219,10.770192],[106.692692,10.76956],[106.692829,10.769495],[106.694061,10.769987],[106.694506,10.769262],[106.696068,10.769887],[106.696405,10.769345],[106.696865,10.768877],[106.697125,10.769162],[106.697744,10.769854],[106.699773,10.767251],[106.701501,10.768758],[106.701327,10.768964],[106.701501,10.768758],[106.701944,10.769143],[106.70079,10.771814],[106.701794,10.772236],[106.702606,10.772844],[106.702336,10.773487],[106.702429,10.773513],[106.702802,10.773617],[106.703332,10.774151],[106.702662,10.77476],[106.70367,10.773838],[106.701158,10.776131],[106.70066,10.775871],[106.70041,10.775841],[106.699968,10.77685],[106.700449,10.777365],[106.701082,10.778002],[106.701777,10.777357],[106.702078,10.777666],[106.702175,10.77782]];
+var R=[[106.702175,10.77782],[106.702078,10.777666],[106.700429,10.775664],[106.699923,10.776802],[106.689993,10.785907],[106.689013,10.785194],[106.68527,10.788624],[106.685565,10.78927],[106.687499,10.791433],[106.681977,10.795859],[106.679766,10.792517],[106.677998,10.792161],[106.678209,10.788706],[106.678296,10.788721],[106.679029,10.788897],[106.678195,10.788908],[106.678151,10.789758],[106.6783,10.789759],[106.678697,10.789836],[106.67867,10.790071],[106.678316,10.790005],[106.678135,10.789976],[106.678071,10.790921],[106.678399,10.790879],[106.678071,10.790921],[106.678288,10.787632],[106.677439,10.788083],[106.677398,10.7889],[106.677335,10.789747],[106.676785,10.789709],[106.676667,10.788511],[106.677439,10.788083],[106.677418,10.788496],[106.676667,10.788511],[106.672809,10.790929],[106.672923,10.79123],[106.672809,10.790929],[106.671523,10.791897],[106.669016,10.793734],[106.669745,10.79561],[106.671275,10.795943],[106.671447,10.796283],[106.672549,10.796281],[106.672616,10.796982],[106.672986,10.797066],[106.675502,10.795575],[106.676271,10.79615],[106.677768,10.794995],[106.678231,10.795361],[106.678375,10.795239],[106.678231,10.795361],[106.680126,10.7972],[106.681196,10.797209],[106.679069,10.802678],[106.678464,10.806684],[106.67853,10.81153],[106.678768,10.813604],[106.679053,10.813898],[106.678912,10.814309],[106.676088,10.815132],[106.676285,10.815839],[106.675839,10.816425],[106.676139,10.818064],[106.675262,10.818605],[106.674964,10.819152],[106.674109,10.820952],[106.675049,10.821684],[106.677252,10.821181],[106.677974,10.821716],[106.678825,10.821393],[106.678731,10.816466],[106.678531,10.814368],[106.678265,10.813879],[106.678768,10.813604],[106.679058,10.81405],[106.686709,10.818071],[106.688922,10.819021],[106.692992,10.820182],[106.694158,10.82036],[106.695336,10.81735],[106.69523,10.814462],[106.695853,10.814438],[106.69579,10.814602],[106.695853,10.814438],[106.69523,10.814462],[106.695242,10.815665],[106.697841,10.816824],[106.698069,10.817775],[106.699199,10.818726],[106.701344,10.819092],[106.703936,10.820026],[106.705944,10.81719],[106.71347,10.809127],[106.715452,10.807983],[106.719355,10.80683],[106.720692,10.805808]];
+// c: g exact, a approx 100-150m, r approx 300m+
+var S=[
+{n:"S",name:"The Tresor hotel (start)",addr:"39 Bến Vân Đồn, District 4",ll:[106.704215,10.767639],c:"r",note:"Start. Pin is street-level only.",hrs:""},
+{n:1,name:"TNT Big Size",addr:"107 Lê Thị Riêng, District 1",ll:[106.69042,10.77097],c:"g",hrs:"",note:"Big size."},
+{n:2,name:"Secodee",addr:"51 Nguyễn Trãi, District 1",ll:[106.6921,10.7701],c:"a",hrs:"",note:"Secodee also has a counter inside The New Playground (stop 9), so you can skip this one."},
+{n:3,name:"Ananas",addr:"Pin is on the shop. Open the Google Maps link for the exact address.",ll:[106.69715,10.76914],c:"g",hrs:"",note:"Vietnamese sneaker brand."},
+{n:4,name:"Compound Garment",addr:"Pin is on the shop. Open the Google Maps link for the exact address.",ll:[106.70131,10.76895],c:"g",hrs:"",note:"Vintage and streetwear."},
+{n:5,name:"asteurreal",addr:"Same block as Lider (stop 6), District 1",ll:[106.70233,10.77361],c:"r",hrs:"",note:"The listed address may be an office. DM them on Instagram before you go."},
+{n:6,name:"Lider",addr:"Same block as asteurreal (stop 5), District 1",ll:[106.70236,10.77375],c:"r",hrs:"Open 9:30-22:00",note:""},
+{n:7,name:"Da Space / Saigon Made flagship",addr:"99 Nguyễn Huệ, District 1",ll:[106.7027,10.7748],c:"a",hrs:"",note:""},
+{n:8,name:"Apartment Cafe",addr:"42 Nguyễn Huệ, District 1",ll:[106.70367,10.773838],c:"r",hrs:"",note:"Cafe stop."},
+{n:9,name:"The New Playground",addr:"26 Lý Tự Trọng, District 1",ll:[106.700449,10.777365],c:"r",hrs:"",note:"Multi-brand streetwear building. Rubies and Secodee both have counters inside."},
+{n:10,name:"Whenever Atelier",addr:"Vincom Đồng Khởi, District 1",ll:[106.70205,10.77793],c:"g",hrs:"",note:"Building-level pin. Last walking stop. Ride from here."},
+{n:11,name:"Fit Something (FSTH)",addr:"256/21C Pasteur, District 3 (inside the Lemont shop)",ll:[106.6855,10.7893],c:"r",hrs:"Open 10:00-19:00 daily",note:"Shoe shop (@fsth.vn). Pin is approximate. Some listings show a different address, so check their Instagram."},
+{n:12,name:"Rubies",addr:"49 Trần Quang Diệu, District 3",ll:[106.6783,10.7887],c:"a",hrs:"",note:"Address from a travel blog."},
+{n:13,name:"THE C.I.U",addr:"104 Trần Quang Diệu, District 3",ll:[106.6783,10.7898],c:"a",hrs:"",note:""},
+{n:14,name:"AASTU",addr:"118/12 Trần Quang Diệu, District 3",ll:[106.6783,10.7901],c:"a",hrs:"",note:""},
+{n:15,name:"Hades Studio",addr:"152 Trần Quang Diệu, District 3",ll:[106.6784,10.7908],c:"a",hrs:"",note:"Hades has another store at Vincom Lý Tự Trọng."},
+{n:16,name:"Whose Studio",addr:"Near Lê Văn Sỹ alley 386, District 3 (approx.)",ll:[106.6774,10.7889],c:"a",hrs:"",note:"Exact street number not confirmed."},
+{n:17,name:"Hardy Boys",addr:"Near Lê Văn Sỹ alley 386, District 3 (approx.)",ll:[106.6775,10.7885],c:"a",hrs:"",note:"Exact street number not confirmed."},
+{n:18,name:"NY Smiles / The Nysmile",addr:"219 Lê Văn Sỹ, District 3",ll:[106.6728,10.7912],c:"r",hrs:"",note:"Shoe store. Address is from a travel blog and is unverified."},
+{n:19,name:"Mya Big Size",addr:"Lê Văn Sỹ area, District 3 (approx.)",ll:[106.6716,10.792],c:"a",hrs:"",note:"Big size. Exact street number not confirmed."},
+{n:20,name:"11 Garmentory",addr:"Nguyễn Đình Chính, Phú Nhuận (approx.)",ll:[106.6786,10.7953],c:"a",hrs:"",note:"Multi-brand local labels."},
+{n:21,name:"Hieu Hieu Big Size",addr:"Nguyễn Văn Công, Gò Vấp (approx.)",ll:[106.674964,10.819152],c:"r",hrs:"Open 8:00-23:00",note:"Big size."},
+{n:22,name:"Auréline vintage",addr:"Alley off Phan Văn Trị (230/14), Bình Thạnh",ll:[106.69579,10.814602],c:"g",hrs:"",note:"Down an alley."},
+{n:23,name:"Tan Cang Vintage Compound",addr:"293/1 Ung Văn Khiêm, Bình Thạnh",ll:[106.720692,10.805808],c:"r",hrs:"Mon-Fri 13:00-20:00, Sat-Sun 10:00-21:00",note:"Last stop. It opens at 13:00 on weekdays."}
+];
+
+var CC={g:"#1D9E75",a:"#EF9F27",r:"#888780"};
+var CL={g:"Exact pin",a:"Approximate pin, about 100-150 m",r:"Approximate pin, 300 m or more"};
+var map=L.map("map",{zoomControl:true}).setView([10.79,106.69],13);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+function ll(a){return a.map(function(p){return [p[1],p[0]];});}
+L.polyline(ll(W),{color:"#fff",weight:9,opacity:.85}).addTo(map);L.polyline(ll(W),{color:"#1D6FA5",weight:5}).addTo(map);
+L.polyline(ll(R),{color:"#fff",weight:9,opacity:.85}).addTo(map);L.polyline(ll(R),{color:"#C2410C",weight:5}).addTo(map);
+var card=document.getElementById("card"),mk=[],cur=-1;
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function gm(s){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.name+" "+(s.addr.indexOf("Pin is")===0?"":s.addr+" ")+"Ho Chi Minh City");}
+function icon(s,sel){return L.divIcon({className:"",html:'<div class="pin'+(sel?" sel":"")+'" style="background:'+CC[s.c]+'">'+s.n+'</div>',iconSize:[30,30],iconAnchor:[15,15]});}
+function pick(i,fly){if(cur>=0)mk[cur].setIcon(icon(S[cur],false));cur=i;var s=S[i];mk[i].setIcon(icon(s,true));mk[i].setZIndexOffset(1000);
+card.innerHTML='<h2><span class="n" style="background:'+CC[s.c]+'">'+s.n+'</span>'+esc(s.name)+'</h2><div class="addr">'+esc(s.addr)+'</div>'+(s.hrs?'<div class="meta">'+esc(s.hrs)+'</div>':'')+(s.note?'<div class="meta">'+esc(s.note)+'</div>':'')+'<span class="tag">'+CL[s.c]+'</span><div class="row"><button id="pv">Previous</button><button id="nx">Next</button><a class="go" href="'+gm(s)+'" target="_blank" rel="noopener">Google Maps</a></div>';
+document.getElementById("pv").onclick=function(){pick((i+S.length-1)%S.length,true);};
+document.getElementById("nx").onclick=function(){pick((i+1)%S.length,true);};
+if(fly)map.setView([s.ll[1],s.ll[0]],Math.max(map.getZoom(),16));}
+S.forEach(function(s,i){var m=L.marker([s.ll[1],s.ll[0]],{icon:icon(s,false),title:s.name}).addTo(map);m.on("click",function(){pick(i,false);});mk.push(m);});
+map.fitBounds(L.latLngBounds(S.map(function(s){return [s.ll[1],s.ll[0]];})).pad(0.05));
+pick(0,false);
+})();
+</script></body></html>
