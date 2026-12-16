@@ -22,11 +22,44 @@ header h1{font-size:17px;margin:0}header .s{font-size:12px;color:var(--mut)}
 #card .row>*{flex:1;text-align:center;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14px;text-decoration:none;color:var(--ink);cursor:pointer}
 #card .row a.go{background:#1c1c1a;color:#fff;font-weight:600;border-color:#1c1c1a}
 .leaflet-container{font-family:inherit}
+
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;padding:11px;border:0;background:none;font:600 15px system-ui;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer}
+.tabs button.on{color:var(--ink);border-bottom-color:#1c1c1a}
+#mapview{flex:1;min-height:0;display:flex;flex-direction:column}
+#explore{flex:1;min-height:0;overflow:auto;padding:14px;display:none;background:#f6f5f1}
+#explore h2{margin:0 0 4px;font-size:20px}
+#explore .sub{font-size:13px;color:var(--mut);margin-bottom:10px}
+#q{width:100%;padding:14px;font-size:17px;border-radius:12px;border:1px solid var(--line);background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{padding:6px 12px;border-radius:16px;border:1px solid var(--line);background:#fff;font-size:13px;cursor:pointer}
+.live{display:flex;gap:8px;margin:10px 0}
+.live a{flex:1;text-align:center;padding:11px;border-radius:10px;background:#1c1c1a;color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+.live a.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.res{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.res h3{margin:0 0 2px;font-size:18px}
+.res .w{font-size:14px;margin:2px 0}
+.res .ad{font-size:14px;font-weight:600;margin:2px 0}
+.res .tg{font-size:12px;color:var(--mut)}
+.res .b{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.res .b a,.res .b button{padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:13px;color:var(--ink);text-decoration:none;cursor:pointer}
+.res .b a.tt{background:#1c1c1a;color:#fff;border-color:#1c1c1a}
+.note2{font-size:12px;color:var(--mut);margin:12px 0 30px}
 </style></head><body>
 <div id="app">
 <header><h1>Saigon shopping route</h1><div class="s">23 stops. Walk 1-10, then ride 11-23. Tap a pin. Blue = walking, orange = ride. Grey/amber pins are approximate.</div></header>
-<div id="map"></div>
-<div id="card"></div>
+<div class="tabs"><button id="tabMap" class="on">Map</button><button id="tabExp">Explore</button></div>
+<div id="mapview"><div id="map"></div>
+<div id="card"></div></div>
+<div id="explore">
+<h2>Explore</h2>
+<div class="sub">Type what you want to buy in Ho Chi Minh City. Results come from a hand-picked list of shops and brands seen on TikTok, with a TikTok link on each.</div>
+<input id="q" type="search" placeholder="e.g. hoodies, denim, big size, sneakers, vintage" autocomplete="off">
+<div class="chips" id="chips"></div>
+<div class="live" id="live"></div>
+<div id="out"></div>
+<div class="note2">The list is curated, not a live feed, and only holds shops I found. The two buttons above search TikTok and Google Maps live for anything you type. Addresses are from public pages and may be out of date. Profile links use handles seen in TikTok posts, and "TikTok search" links open a search instead.</div>
+</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -80,5 +113,54 @@ if(fly)map.setView([s.ll[1],s.ll[0]],Math.max(map.getZoom(),16));}
 S.forEach(function(s,i){var m=L.marker([s.ll[1],s.ll[0]],{icon:icon(s,false),title:s.name}).addTo(map);m.on("click",function(){pick(i,false);});mk.push(m);});
 map.fitBounds(L.latLngBounds(S.map(function(s){return [s.ll[1],s.ll[0]];})).pad(0.05));
 pick(0,false);
+
+var D=[
+{n:"Hardy Boys",t:"denim jeans jackets streetwear full wardrobe clothes men",w:"Denim and a whole wardrobe in one store. Stop 17 on the map.",a:"Near Lê Văn Sỹ alley 386, District 3 (approx.)",tt:"@hardyboys.vn",stop:17},
+{n:"Whose Studio",t:"hoodies hoodie cheap affordable streetwear clothes men tshirt",w:"Known for cheap hoodies and affordable streetwear. Stop 16 on the map.",a:"Near Lê Văn Sỹ alley 386, District 3 (approx.)",stop:16},
+{n:"AASTU",t:"streetwear clothes men tshirt pants",w:"Popular local streetwear store. Stop 14 on the map.",a:"118/12 Trần Quang Diệu, District 3",tt:"@aastu.vn",stop:14},
+{n:"Push Push",t:"streetwear clothes men denim",w:"Local streetwear store, often paired with Hardy Boys and Whose Studio in TikTok guides.",a:"20 Nguyễn Văn Nguyễn, Tân Định (also inside The New Playground)",tt:"@pushpushww.com"},
+{n:"The New Playground",t:"streetwear multi brand concept mall local brands clothes",w:"Concept space with 50+ local brands under one roof. Stop 9 on the map.",a:"26 Lý Tự Trọng, District 1",tt:"@tnp.thenewplayground",stop:9},
+{n:"Copper Denim",t:"denim jeans pants",w:"Denim brand tagged in Top 15 streetwear shop videos. No address found.",a:"",tt:"@copperdenim"},
+{n:"11 Garmentory",t:"multi brand local brands affordable streetwear cafe clothes",w:"50+ local brands and a cafe in one building. Stop 20 on the map.",a:"117B Nguyễn Đình Chính, Phú Nhuận",tt:"@ilove11garmentory",stop:20},
+{n:"Saigon Made (Da Space)",t:"streetwear local culture souvenirs tshirt clothes",w:"Saigon Made flagship with local streetwear. Stop 7 on the map.",a:"99 Nguyễn Huệ, District 1",tt:"@saigon.made",stop:7},
+{n:"Compound Garment",t:"vintage denim jackets bandanas tshirt streetwear clothes",w:"Vintage and streetwear multi-brand shop. Stop 4 on the map.",a:"158/5-158/10 Nguyễn Công Trứ, District 1",stop:4},
+{n:"Stressmama",t:"local brand streetwear fashion clothes women men",w:"Local Vietnamese brand with a flagship store in District 2 (seen on TikTok). Also sold at The New Playground.",a:""},
+{n:"Lider",t:"local brand jeans pants streetwear clothes",w:"Local label known for wide-leg jeans. Stop 6 on the map.",a:"7 Tôn Thất Thiệp, District 1",stop:6},
+{n:"RVB (Ranverbae)",t:"local brand streetwear clothes",w:"Local brand with its own store, also at The New Playground.",a:"42 Tôn Thất Thiệp, Bến Nghé, District 1"},
+{n:"Rue Miche",t:"boutique fashion concept store women men clothes",w:"Multi-brand boutique in a villa, from minimalist to vintage.",a:"9B Phùng Khắc Khoan, Đa Kao, District 1"},
+{n:"Routine",t:"basics cotton linen women clothes everyday",w:"Vietnamese brand for comfortable cotton and linen basics.",a:"Lê Lợi store, near Saigon Centre (District 1)"},
+{n:"Lamin Apparel",t:"basics tshirt everyday clothes",w:"Basics brand mentioned in a TikTok list of local labels.",a:""},
+{n:"Mozaic Space",t:"cheap streetwear multi brand clothes",w:"Cheap streetwear finds, recommended in a TikTok shopping guide.",a:""},
+{n:"Secodee, Libé, Rechic",t:"cheap affordable clothes women nguyen trai street bargains",w:"TikTok-popular shops on Nguyễn Trãi shopping street.",a:"Nguyễn Trãi, District 1"},
+{n:"BB-BOIZ, Gasiman, Old Sailor",t:"big size plus size bigger sizes large men clothes xl",w:"Three Saigon shops with bigger men's sizes, per a TikTok video.",a:""},
+{n:"TNT Big Size",t:"big size plus size large clothes xl",w:"Big-size shop. Stop 1 on the map.",a:"107 Lê Thị Riêng, District 1",stop:1},
+{n:"Mya Big Size",t:"big size plus size large clothes xl women",w:"Big-size shop. Stop 19 on the map.",a:"Lê Văn Sỹ area, District 3 (approx.)",stop:19},
+{n:"Hieu Hieu Big Size",t:"big size plus size large clothes xl",w:"Big-size shop, open 8:00-23:00. Stop 21 on the map.",a:"Nguyễn Văn Công, Gò Vấp (approx.)",stop:21},
+{n:"Fit Something (FSTH)",t:"shoes loafers tabi footwear derby boots japanese",w:"Small shoe shop with Japanese-style shoes and tabi. Stop 11 on the map.",a:"256/21C Pasteur, District 3",stop:11},
+{n:"The Nysmile",t:"shoes sneakers footwear",w:"Instagram-popular shoe store. Stop 18 on the map.",a:"219 Lê Văn Sỹ, District 3 (unverified)",stop:18},
+{n:"Auréline",t:"vintage secondhand thrift clothes",w:"Vintage shop down an alley. Stop 22 on the map.",a:"Alley off Phan Văn Trị 230/14, Bình Thạnh",stop:22},
+{n:"Tan Cang Vintage Compound",t:"vintage secondhand thrift clothes jackets",w:"Vintage compound, opens 13:00 on weekdays. Stop 23 on the map.",a:"293/1 Ung Văn Khiêm, Bình Thạnh",stop:23}
+];
+var CH=["hoodies","denim","big size","shoes","vintage","basics","cheap","local brand"];
+var qEl=document.getElementById("q"),out=document.getElementById("out"),live=document.getElementById("live"),chips=document.getElementById("chips");
+function ttUrl(d){return d.tt?"https://www.tiktok.com/"+d.tt:"https://www.tiktok.com/search?q="+encodeURIComponent(d.n+" Ho Chi Minh City");}
+function render(){var q=qEl.value.trim().toLowerCase(),toks=q.split(/\s+/).filter(Boolean);
+var lq=q||"streetwear";
+live.innerHTML='<a href="https://www.tiktok.com/search?q='+encodeURIComponent(lq+" Ho Chi Minh City")+'" target="_blank" rel="noopener">Search TikTok</a><a class="alt" href="https://www.google.com/maps/search/'+encodeURIComponent(lq+" Ho Chi Minh City")+'" target="_blank" rel="noopener">Find on Google Maps</a>';
+var list=D.map(function(d){var hay=(d.n+" "+d.t+" "+d.w).toLowerCase(),sc=0;toks.forEach(function(k){if(hay.indexOf(k)>-1)sc+=(d.t.toLowerCase().indexOf(k)>-1?2:1);});return {d:d,sc:sc};});
+if(toks.length)list=list.filter(function(x){return x.sc>0;}).sort(function(a,b){return b.sc-a.sc;});
+out.innerHTML="";
+if(toks.length&&!list.length){out.innerHTML='<div class="res"><h3>No match in my list</h3><div class="w">Try another word, or use the two buttons above to search TikTok and Google Maps for "'+esc(q)+'".</div></div>';return;}
+list.forEach(function(x){var d=x.d,div=document.createElement("div");div.className="res";
+div.innerHTML='<h3>'+esc(d.n)+'</h3><div class="w">'+esc(d.w)+'</div>'+(d.a?'<div class="ad">'+esc(d.a)+'</div>':'')+'<div class="tg">'+esc(d.t)+'</div><div class="b"><a class="tt" href="'+ttUrl(d)+'" target="_blank" rel="noopener">'+(d.tt?"TikTok "+esc(d.tt):"TikTok search")+'</a><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.n+" "+d.a+" Ho Chi Minh City")+'" target="_blank" rel="noopener">Google Maps</a>'+(d.stop?'<button data-s="'+d.stop+'">Show on route map</button>':'')+'</div>';
+out.appendChild(div);});
+out.querySelectorAll("button[data-s]").forEach(function(b){b.onclick=function(){showMap();var i=+b.getAttribute("data-s");pick(i,true);};});}
+CH.forEach(function(c){var b=document.createElement("button");b.textContent=c;b.onclick=function(){qEl.value=c;render();};chips.appendChild(b);});
+qEl.addEventListener("input",render);
+var tm=document.getElementById("tabMap"),te=document.getElementById("tabExp"),mv=document.getElementById("mapview"),ex=document.getElementById("explore");
+function showMap(){mv.style.display="flex";ex.style.display="none";tm.className="on";te.className="";setTimeout(function(){map.invalidateSize();},50);}
+function showExp(){mv.style.display="none";ex.style.display="block";te.className="on";tm.className="";render();}
+tm.onclick=showMap;te.onclick=showExp;
+
 })();
 </script></body></html>
